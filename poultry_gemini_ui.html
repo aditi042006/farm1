@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Poultry Assistant 🐔</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green: #4CAF50;
+    --green-dark: #388E3C;
+    --green-pale: #E8F5E9;
+    --green-light: #C8E6C9;
+    --bg: #FFFFFF;
+    --surface: #F8FAF8;
+    --gray: #F5F5F5;
+    --border: #E8EAE8;
+    --text-primary: #1A1A1A;
+    --text-secondary: #5F6368;
+    --text-hint: #9AA0A6;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.10), 0 8px 32px rgba(0,0,0,0.06);
+    --radius: 24px;
+    --font: 'DM Sans', 'Google Sans', sans-serif;
+    --max-w: 780px;
+    --transition: all 0.22s cubic-bezier(.4,0,.2,1);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%; overflow: hidden;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== LAYOUT ===== */
+  .shell {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    width: 100%;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 10;
+    flex-shrink: 0;
+  }
+  .header-brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--green-pale);
+    border: 1px solid var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    animation: iconFloat 4s ease-in-out infinite;
+  }
+  @keyframes iconFloat {
+    0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)}
+  }
+  .header-name {
+    font-size: 17px; font-weight: 600;
+    color: var(--text-primary); letter-spacing: -0.01em;
+  }
+  .header-name span { color: var(--green); }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .header-pill {
+    display: flex; align-items: center; gap: 5px;
+    padding: 5px 12px; border-radius: 20px;
+    background: var(--green-pale);
+    border: 1px solid var(--green-light);
+    font-size: 12px; font-weight: 600; color: var(--green-dark);
+    cursor: pointer; transition: var(--transition);
+  }
+  .header-pill:hover { background: var(--green-light); }
+  .online-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 5px var(--green);
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  .menu-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: var(--gray); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: var(--transition);
+  }
+  .menu-btn:hover { background: var(--green-pale); border-color: var(--green-light); }
+
+  /* ===== CHAT AREA ===== */
+  .chat-scroll {
+    flex: 1; width: 100%;
+    overflow-y: auto; overflow-x: hidden;
+    scroll-behavior: smooth;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .chat-scroll::-webkit-scrollbar { width: 4px; }
+  .chat-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  .chat-scroll::-webkit-scrollbar-track { background: transparent; }
+
+  .chat-inner {
+    width: 100%; max-width: var(--max-w);
+    padding: 32px 20px 20px;
+    display: flex; flex-direction: column; gap: 24px;
+    flex: 1;
+  }
+
+  /* Welcome state */
+  .welcome {
+    display: flex; flex-direction: column;
+    align-items: center; text-align: center;
+    padding: 48px 20px 24px;
+    gap: 16px;
+  }
+  .welcome-icon {
+    width: 72px; height: 72px; border-radius: 24px;
+    background: var(--green-pale);
+    border: 2px solid var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    box-shadow: 0 4px 20px rgba(76,175,80,0.15);
+    animation: iconFloat 4s ease-in-out infinite;
+  }
+  .welcome h2 {
+    font-size: 28px; font-weight: 700; color: var(--text-primary);
+    letter-spacing: -0.02em; line-height: 1.25;
+  }
+  .welcome h2 span { color: var(--green); }
+  .welcome p {
+    font-size: 15px; color: var(--text-secondary);
+    max-width: 480px; line-height: 1.6; font-weight: 400;
+  }
+
+  /* Suggestion cards */
+  .suggestion-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px; width: 100%; max-width: 660px;
+    margin-top: 8px;
+  }
+  .sug-card {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 14px 12px;
+    cursor: pointer; transition: var(--transition);
+    text-align: left;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .sug-card:hover {
+    background: var(--green-pale);
+    border-color: var(--green-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  .sug-card:active { transform: scale(0.98); }
+  .sug-icon { font-size: 20px; }
+  .sug-text { font-size: 13px; font-weight: 500; color: var(--text-primary); line-height: 1.4; }
+  .sug-sub { font-size: 11px; color: var(--text-hint); font-weight: 400; }
+
+  /* Date divider */
+  .date-div {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 11px; font-weight: 600;
+    color: var(--text-hint); letter-spacing: 0.04em;
+  }
+  .date-div::before, .date-div::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ===== MESSAGES ===== */
+  .msg-group { display: flex; flex-direction: column; gap: 4px; }
+
+  /* Bot message — flat Gemini style */
+  .msg-bot {
+    display: flex; gap: 14px; align-items: flex-start;
+    animation: msgIn 0.3s cubic-bezier(.4,0,.2,1) both;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .bot-av {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: var(--green-pale);
+    border: 1px solid var(--green-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0; margin-top: 2px;
+  }
+  .bot-body { flex: 1; min-width: 0; }
+  .bot-name {
+    font-size: 12px; font-weight: 600; color: var(--green-dark);
+    margin-bottom: 5px; display: flex; align-items: center; gap: 6px;
+  }
+  .bot-name .bn-time { font-weight: 400; color: var(--text-hint); }
+  .bot-text {
+    font-size: 15px; color: var(--text-primary);
+    line-height: 1.7; font-weight: 400;
+  }
+  .bot-text strong { font-weight: 600; color: var(--text-primary); }
+
+  /* User message */
+  .msg-user {
+    display: flex; justify-content: flex-end;
+    animation: msgIn 0.25s cubic-bezier(.4,0,.2,1) both;
+  }
+  .user-bubble {
+    background: var(--green-pale);
+    border: 1px solid var(--green-light);
+    border-radius: 20px 20px 4px 20px;
+    padding: 11px 17px;
+    font-size: 15px; color: var(--text-primary);
+    font-weight: 500; line-height: 1.6;
+    max-width: 75%;
+    box-shadow: 0 1px 3px rgba(76,175,80,0.1);
+  }
+
+  /* Rich cards */
+  .bot-card {
+    background: var(--gray);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-top: 10px;
+    transition: var(--transition);
+  }
+  .bot-card:hover { border-color: var(--green-light); }
+  .bc-title {
+    font-size: 12px; font-weight: 700; color: var(--green-dark);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+  }
+
+  /* Timeline */
+  .tl-list { display: flex; flex-direction: column; gap: 0; }
+  .tl-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tl-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .tl-marker {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0; flex-shrink: 0; margin-top: 2px;
+  }
+  .tl-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--green); border: 2px solid var(--green-dark);
+  }
+  .tl-dot.done { background: var(--green-dark); }
+  .tl-dot.up { background: var(--bg); border-color: var(--border); }
+  .tl-info { flex: 1; }
+  .tl-day { font-size: 11px; font-weight: 700; color: var(--green-dark); }
+  .tl-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+  .tl-note { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .tl-badge {
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 20px; align-self: center; flex-shrink: 0;
+  }
+  .tl-badge.done { background: var(--green-pale); color: var(--green-dark); border: 1px solid var(--green-light); }
+  .tl-badge.due { background: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2; }
+  .tl-badge.up { background: var(--gray); color: var(--text-hint); border: 1px solid var(--border); }
+
+  /* Action list */
+  .action-list { display: flex; flex-direction: column; gap: 6px; }
+  .action-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border);
+    font-size: 13.5px; font-weight: 500; color: var(--text-primary);
+    transition: var(--transition);
+  }
+  .action-item:hover { border-color: var(--green-light); background: var(--green-pale); }
+  .action-item .ai-icon { font-size: 16px; width: 22px; text-align: center; }
+  .action-item .ai-label { flex: 1; }
+  .action-item .ai-tag {
+    font-size: 10px; font-weight: 700; padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .ai-tag.red { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+  .ai-tag.yellow { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+  .ai-tag.green { background: var(--green-pale); color: var(--green-dark); border: 1px solid var(--green-light); }
+
+  /* Alert bubble */
+  .alert-bubble {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 20px; margin-bottom: 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .alert-bubble.red { background: #FEF2F2; color: #DC2626; border: 1px solid #FECACA; }
+  .alert-bubble.yellow { background: #FFFBEB; color: #D97706; border: 1px solid #FDE68A; }
+
+  /* Temp grid */
+  .temp-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  .temp-box {
+    border-radius: 12px; padding: 12px 8px; text-align: center;
+    border: 1px solid var(--border);
+  }
+  .temp-box.w1 { background: #FFF3E0; border-color: #FFE0B2; }
+  .temp-box.w2 { background: #FFF8E1; border-color: #FFECB3; }
+  .temp-box.w3 { background: var(--green-pale); border-color: var(--green-light); }
+  .temp-box.w4 { background: #E3F2FD; border-color: #BBDEFB; }
+  .temp-box .tb-week { font-size: 10px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px; }
+  .temp-box .tb-val { font-size: 17px; font-weight: 700; line-height: 1; }
+  .temp-box.w1 .tb-val { color: #E65100; }
+  .temp-box.w2 .tb-val { color: #F57F17; }
+  .temp-box.w3 .tb-val { color: var(--green-dark); }
+  .temp-box.w4 .tb-val { color: #1565C0; }
+  .temp-box .tb-label { font-size: 10px; color: var(--text-hint); margin-top: 3px; }
+
+  /* Typing */
+  .typing-row { display: flex; gap: 14px; align-items: flex-start; animation: msgIn 0.25s ease both; }
+  .typing-dots { display: flex; gap: 4px; align-items: center; padding: 14px 0 6px; }
+  .td { width: 7px; height: 7px; border-radius: 50%; background: var(--text-hint); animation: tdBounce 1.2s ease-in-out infinite; }
+  .td:nth-child(2){animation-delay:.2s} .td:nth-child(3){animation-delay:.4s}
+  @keyframes tdBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+
+  /* ===== INPUT AREA ===== */
+  .input-zone {
+    width: 100%; max-width: var(--max-w);
+    padding: 0 20px 24px; flex-shrink: 0;
+    margin: 0 auto;
+  }
+
+  /* Chips */
+  .chips-row {
+    display: flex; gap: 7px; flex-wrap: wrap;
+    margin-bottom: 12px; padding: 0 2px;
+  }
+  .chip {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12.5px; font-weight: 500;
+    padding: 7px 14px; border-radius: 20px;
+    background: var(--gray); border: 1px solid var(--border);
+    color: var(--text-secondary); cursor: pointer;
+    transition: var(--transition); white-space: nowrap;
+  }
+  .chip:hover {
+    background: var(--green-pale);
+    border-color: var(--green-light);
+    color: var(--green-dark);
+    transform: translateY(-1px);
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip .chip-icon { font-size: 14px; }
+
+  /* Input box */
+  .input-box {
+    display: flex; align-items: flex-end; gap: 0;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 26px;
+    padding: 6px 6px 6px 20px;
+    box-shadow: var(--shadow-md);
+    transition: var(--transition);
+  }
+  .input-box:focus-within {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(76,175,80,0.08), var(--shadow-md);
+  }
+  .input-box textarea {
+    flex: 1; border: none; outline: none; resize: none;
+    font-family: var(--font); font-size: 15px; font-weight: 400;
+    color: var(--text-primary); background: transparent;
+    line-height: 1.55; max-height: 140px; min-height: 26px;
+    padding: 5px 0; overflow-y: auto;
+  }
+  .input-box textarea::placeholder { color: var(--text-hint); }
+  .input-box textarea::-webkit-scrollbar { width: 3px; }
+  .input-box textarea::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  .input-actions {
+    display: flex; align-items: center; gap: 4px;
+    padding: 0 0 0 6px; flex-shrink: 0;
+  }
+  .mic-btn {
+    width: 36px; height: 36px; border-radius: 12px;
+    background: none; border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; cursor: pointer; color: var(--text-hint);
+    transition: var(--transition);
+  }
+  .mic-btn:hover { background: var(--gray); color: var(--text-secondary); }
+
+  .send-btn {
+    width: 40px; height: 40px; border-radius: 14px;
+    background: var(--green); border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: #fff; font-size: 17px;
+    transition: var(--transition);
+    box-shadow: 0 2px 8px rgba(76,175,80,0.35);
+  }
+  .send-btn:hover { background: var(--green-dark); transform: scale(1.06); }
+  .send-btn:active { transform: scale(0.94); }
+  .send-btn.empty { background: var(--gray); color: var(--text-hint); box-shadow: none; cursor: default; }
+  .send-btn.empty:hover { background: var(--gray); transform: none; }
+
+  /* Footer note */
+  .input-note {
+    text-align: center; font-size: 11px;
+    color: var(--text-hint); margin-top: 10px; font-weight: 400;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .suggestion-grid { grid-template-columns: 1fr 1fr; }
+    .temp-grid { grid-template-columns: 1fr 1fr; }
+    .header-name { font-size: 15px; }
+    .chat-inner { padding: 20px 14px 12px; }
+    .input-zone { padding: 0 14px 16px; }
+    .welcome h2 { font-size: 22px; }
+  }
+  @media (max-width: 400px) {
+    .suggestion-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-brand">
+      <div class="header-icon">🐔</div>
+      <span class="header-name">Poultry <span>Assistant</span></span>
+    </div>
+    <div class="header-right">
+      <div class="header-pill">
+        <div class="online-dot"></div>
+        AI Online
+      </div>
+      <div class="menu-btn" title="Options">⋯</div>
+    </div>
+  </header>
+
+  <!-- CHAT SCROLL -->
+  <div class="chat-scroll" id="chatScroll">
+    <div class="chat-inner" id="chatInner">
+
+      <!-- WELCOME STATE -->
+      <div class="welcome" id="welcomeBlock">
+        <div class="welcome-icon">🐔</div>
+        <h2>Hello, <span>Farmer!</span><br/>How can I help today?</h2>
+        <p>Ask me anything about poultry farming — feeding, diseases, breeds, vaccination schedules, or temperature management.</p>
+
+        <div class="suggestion-grid">
+          <div class="sug-card" onclick="sendChip('What should I feed day-old chicks?')">
+            <span class="sug-icon">🌾</span>
+            <span class="sug-text">Feed for day-old chicks</span>
+            <span class="sug-sub">Starter nutrition guide</span>
+          </div>
+          <div class="sug-card" onclick="sendChip('Show me the broiler vaccination schedule')">
+            <span class="sug-icon">💉</span>
+            <span class="sug-text">Vaccination schedule</span>
+            <span class="sug-sub">Broiler & layer vaccines</span>
+          </div>
+          <div class="sug-card" onclick="sendChip('What is the best breed for egg production?')">
+            <span class="sug-icon">🐣</span>
+            <span class="sug-text">Best breed for eggs</span>
+            <span class="sug-sub">Layer breed comparison</span>
+          </div>
+          <div class="sug-card" onclick="sendChip('My chickens are sneezing and have watery eyes')">
+            <span class="sug-icon">🦠</span>
+            <span class="sug-text">Sick chicken symptoms</span>
+            <span class="sug-sub">Disease identification</span>
+          </div>
+          <div class="sug-card" onclick="sendChip('What temperature should I keep for week-old chicks?')">
+            <span class="sug-icon">🌡️</span>
+            <span class="sug-text">Brooding temperature</span>
+            <span class="sug-sub">Week-by-week guide</span>
+          </div>
+          <div class="sug-card" onclick="sendChip('How do I calculate poultry profit?')">
+            <span class="sug-icon">💰</span>
+            <span class="sug-text">Profit calculation</span>
+            <span class="sug-sub">Cost & revenue guide</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATE DIVIDER (hidden initially) -->
+      <div class="date-div" id="dateDivider" style="display:none">Today</div>
+
+      <!-- Typing indicator (always at bottom) -->
+      <div class="typing-row" id="typingIndicator" style="display:none">
+        <div class="bot-av">🐔</div>
+        <div class="bot-body">
+          <div class="bot-name">Poultry Assistant</div>
+          <div class="typing-dots">
+            <div class="td"></div>
+            <div class="td"></div>
+            <div class="td"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- INPUT ZONE -->
+  <div class="input-zone">
+    <div class="chips-row" id="chipsRow">
+      <div class="chip" onclick="sendChip(this.dataset.q)" data-q="What should I feed my chickens?"><span class="chip-icon">🌾</span>Feed guide</div>
+      <div class="chip" onclick="sendChip(this.dataset.q)" data-q="Show vaccination schedule for broilers"><span class="chip-icon">💉</span>Vaccination</div>
+      <div class="chip" onclick="sendChip(this.dataset.q)" data-q="What is the best breed for meat production?"><span class="chip-icon">🐣</span>Best breed</div>
+      <div class="chip" onclick="sendChip(this.dataset.q)" data-q="What temperature for week-old chicks?"><span class="chip-icon">🌡️</span>Temperature</div>
+      <div class="chip" onclick="sendChip(this.dataset.q)" data-q="How much water do chickens need per day?"><span class="chip-icon">💧</span>Water intake</div>
+    </div>
+
+    <div class="input-box" id="inputBox">
+      <textarea
+        id="userInput"
+        rows="1"
+        placeholder="Ask your poultry farming question..."
+        oninput="autoResize(this); updateSendBtn()"
+        onkeydown="handleKey(event)"
+      ></textarea>
+      <div class="input-actions">
+        <button class="mic-btn" title="Voice input">🎤</button>
+        <button class="send-btn empty" id="sendBtn" onclick="sendMessage()" title="Send">
+          ➤
+        </button>
+      </div>
+    </div>
+    <div class="input-note">PoultryGuide AI may make mistakes. Always verify with your local veterinarian.</div>
+  </div>
+
+</div>
+
+<script>
+  const chatInner = document.getElementById('chatInner');
+  const typing = document.getElementById('typingIndicator');
+  const inputEl = document.getElementById('userInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const welcomeBlock = document.getElementById('welcomeBlock');
+  const dateDivider = document.getElementById('dateDivider');
+  const chatScroll = document.getElementById('chatScroll');
+
+  let conversationStarted = false;
+
+  const botResponses = [
+    {
+      type: 'text',
+      text: 'For <strong>day-old chicks</strong>, provide a high-quality <strong>starter feed</strong> with 22–24% protein content. Keep feed available freely at all times — do not restrict. Ensure fresh clean water alongside feed, and maintain a feeding tray height at the level of the chick\'s back for easy access.'
+    },
+    {
+      type: 'timeline',
+      text: 'Here is the complete vaccination schedule for broilers:',
+      items: [
+        { day: 'Day 1', name: "Marek's Disease", note: 'Eye drop or spray method', status: 'done' },
+        { day: 'Day 7', name: 'Newcastle Disease (ND)', note: 'Lasota strain — drinking water', status: 'done' },
+        { day: 'Day 14', name: 'Gumboro (IBD)', note: 'Drinking water method', status: 'current' },
+        { day: 'Day 21', name: 'ND + IBD Booster', note: 'Drinking water — upcoming', status: 'up' },
+      ]
+    },
+    {
+      type: 'text',
+      text: 'For <strong>egg production</strong>, the top recommended breeds are:<br><br>• <strong>Lohmann Brown</strong> — 300–320 eggs/year, excellent feed conversion<br>• <strong>BV-300 (HyLine)</strong> — 290–310 eggs/year, popular in India<br>• <strong>Desi/Indigenous breeds</strong> — lower production but more disease resistant<br><br>For a commercial layer farm in India, <strong>Lohmann Brown</strong> is generally the best choice.'
+    },
+    {
+      type: 'alert',
+      alertType: 'red',
+      alertLabel: '⚠️ Disease Warning',
+      text: 'The symptoms you described — <strong>sneezing and watery eyes</strong> — are signs of a <strong>respiratory infection</strong>. This could be Newcastle Disease or Infectious Bronchitis.<br><br>Please isolate affected birds immediately to prevent spread.',
+      actions: [
+        { icon: '🏠', label: 'Isolate sick birds from the flock', tag: 'Urgent', tagType: 'red' },
+        { icon: '💧', label: 'Add electrolytes to drinking water', tag: 'Today', tagType: 'yellow' },
+        { icon: '🩺', label: 'Contact your veterinarian', tag: 'Urgent', tagType: 'red' },
+        { icon: '🧹', label: 'Disinfect the poultry shed', tag: 'Today', tagType: 'yellow' },
+      ]
+    },
+    {
+      type: 'temp',
+      text: 'Here is the week-by-week brooding temperature guide:',
+    },
+    {
+      type: 'text',
+      text: 'For a flock of <strong>1,000 broilers</strong> over a 6-week cycle:<br><br>• Feed cost: ~₹60,000<br>• Chick cost: ~₹12,000<br>• Medicine & vaccine: ~₹4,000<br>• Labour & electricity: ~₹6,000<br><br><strong>Total cost: ~₹82,000</strong><br><strong>Expected revenue: ~₹98,000–₹1,05,000</strong><br><strong>Net profit: ₹16,000–₹23,000 per cycle</strong>'
+    }
+  ];
+  let replyIdx = 0;
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  }
+
+  function updateSendBtn() {
+    const empty = inputEl.value.trim() === '';
+    sendBtn.classList.toggle('empty', empty);
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text) return;
+    doSend(text);
+  }
+
+  function sendChip(q) {
+    inputEl.value = q;
+    autoResize(inputEl);
+    updateSendBtn();
+    doSend(q);
+  }
+
+  function doSend(text) {
+    if (!conversationStarted) startConversation();
+    appendUser(text);
+    inputEl.value = '';
+    autoResize(inputEl);
+    updateSendBtn();
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      const r = botResponses[replyIdx % botResponses.length];
+      appendBot(r);
+      replyIdx++;
+    }, 1600);
+  }
+
+  function startConversation() {
+    conversationStarted = true;
+    welcomeBlock.style.display = 'none';
+    dateDivider.style.display = 'flex';
+  }
+
+  function appendUser(text) {
+    const el = document.createElement('div');
+    el.className = 'msg-group';
+    el.innerHTML = `<div class="msg-user"><div class="user-bubble">${escHtml(text)}</div></div>`;
+    chatInner.insertBefore(el, typing);
+    scrollDown();
+  }
+
+  function appendBot(r) {
+    const el = document.createElement('div');
+    el.className = 'msg-bot';
+    const now = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+    let inner = '';
+    if (r.type === 'text') {
+      inner = `<div class="bot-text">${r.text}</div>`;
+    } else if (r.type === 'timeline') {
+      inner = `<div class="bot-text">${r.text}</div>
+        <div class="bot-card" style="margin-top:10px">
+          <div class="bc-title">💉 Vaccination Schedule</div>
+          <div class="tl-list">
+            ${r.items.map(i => `
+              <div class="tl-item">
+                <div class="tl-marker"><div class="tl-dot ${i.status}"></div></div>
+                <div class="tl-info">
+                  <div class="tl-day">${i.day}</div>
+                  <div class="tl-name">${i.name}</div>
+                  <div class="tl-note">${i.note}</div>
+                </div>
+                <div class="tl-badge ${i.status === 'done' ? 'done' : i.status === 'current' ? 'due' : 'up'}">
+                  ${i.status === 'done' ? '✓ Done' : i.status === 'current' ? 'Due Now' : 'Upcoming'}
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    } else if (r.type === 'alert') {
+      inner = `
+        <div class="alert-bubble ${r.alertType}">${r.alertLabel}</div>
+        <div class="bot-text">${r.text}</div>
+        <div class="bot-card" style="margin-top:10px">
+          <div class="bc-title">🔍 Immediate Steps</div>
+          <div class="action-list">
+            ${r.actions.map(a => `
+              <div class="action-item">
+                <span class="ai-icon">${a.icon}</span>
+                <span class="ai-label">${a.label}</span>
+                <span class="ai-tag ${a.tagType}">${a.tag}</span>
+              </div>`).join('')}
+          </div>
+        </div>`;
+    } else if (r.type === 'temp') {
+      inner = `<div class="bot-text">${r.text}</div>
+        <div class="bot-card" style="margin-top:10px">
+          <div class="bc-title">🌡️ Brooding Temperature</div>
+          <div class="temp-grid">
+            <div class="temp-box w1"><div class="tb-week">Week 1</div><div class="tb-val">33–35°C</div><div class="tb-label">Very warm</div></div>
+            <div class="temp-box w2"><div class="tb-week">Week 2</div><div class="tb-val">30–32°C</div><div class="tb-label">Warm</div></div>
+            <div class="temp-box w3"><div class="tb-week">Week 3</div><div class="tb-val">27–29°C</div><div class="tb-label">Moderate</div></div>
+            <div class="temp-box w4"><div class="tb-week">Week 4+</div><div class="tb-val">24–26°C</div><div class="tb-label">Ambient</div></div>
+          </div>
+        </div>`;
+    }
+
+    el.innerHTML = `
+      <div class="bot-av">🐔</div>
+      <div class="bot-body">
+        <div class="bot-name">Poultry Assistant <span class="bn-time">• ${now}</span></div>
+        ${inner}
+      </div>`;
+    chatInner.insertBefore(el, typing);
+    scrollDown();
+  }
+
+  function showTyping() { typing.style.display = 'flex'; scrollDown(); }
+  function hideTyping() { typing.style.display = 'none'; }
+  function scrollDown() { setTimeout(() => chatScroll.scrollTop = chatScroll.scrollHeight, 60); }
+  function escHtml(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+
+</body>
+</html>

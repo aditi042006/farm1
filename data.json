@@ -1,0 +1,28 @@
+{
+  "breed": {
+    "broiler": "Best for meat production. Ready in 6 weeks.",
+    "layer": "Best for egg production. Starts laying in 18 weeks.",
+    "kadaknath": "High protein indigenous breed."
+  },
+  "feed": {
+    "chicks": "Starter feed with 20-22% protein",
+    "grower": "Grower feed with 18% protein",
+    "layer": "Layer mash rich in calcium"
+  },
+  "vaccination": {
+    "day1": "Marek's vaccine",
+    "day7": "Newcastle vaccine",
+    "day14": "Gumboro vaccine",
+    "day21": "Booster dose"
+  },
+  "temperature": {
+    "week1": "32-35°C",
+    "week2": "29-32°C",
+    "week3": "26-29°C"
+  },
+  "disease": {
+    "cough": "Possible respiratory infection",
+    "diarrhea": "Possible Gumboro disease",
+    "weakness": "Check nutrition and vitamins"
+  }
+}

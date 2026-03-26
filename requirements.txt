@@ -1,0 +1,7 @@
+streamlit
+google-generativeai
+pandas
+numpy
+Pillow
+requests
+python-dotenv

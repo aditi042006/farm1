@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Poultry Farm Assistant Mockup</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #2E7D32;      /* Farm Green */
+            --primary-dark: #1B5E20;
+            --secondary-color: #F9A825;    /* Egg Yolk Yellow */
+            --accent-color: #795548;       /* Earth Brown */
+            --background-color: #F1F8E9;   /* Very Light Green/White */
+            --card-bg: #FFFFFF;
+            --text-main: #212121;
+            --text-muted: #5D4037;
+            --danger-color: #D32F2F;
+            --border-radius: 16px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Mobile Container Simulation */
+        .app-container {
+            width: 100%;
+            max-width: 414px; /* iPhone Max width */
+            height: 100vh;
+            max-height: 896px;
+            background-color: var(--background-color);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        @media (min-width: 450px) {
+            .app-container {
+                height: 90vh;
+                border-radius: 30px;
+                border: 8px solid #333;
+            }
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: var(--background-color);
+            z-index: 10;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            z-index: 20;
+        }
+
+        .top-bar-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .network-indicator {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .network-indicator.poor {
+            background: #F57C00;
+        }
+
+        /* Content Area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: 24px;
+        }
+
+        /* Typography */
+        h1 { font-size: 1.8rem; color: var(--primary-dark); margin-bottom: 12px; }
+        h2 { font-size: 1.4rem; color: var(--primary-dark); margin-bottom: 16px; }
+        p { font-size: 1rem; color: var(--text-main); line-height: 1.5; margin-bottom: 16px; }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 16px 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            transition: background 0.2s;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: var(--text-main);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            box-shadow: none;
+        }
+
+        /* Select / Input */
+        select, input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 2px solid #C5E1A5;
+            font-size: 1rem;
+            outline: none;
+            background: white;
+            color: var(--text-main);
+            margin-bottom: 20px;
+        }
+        
+        select:focus, input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        /* Onboarding Screen Specifics */
+        .illustration-container {
+            text-align: center;
+            margin: 20px 0 30px;
+        }
+
+        .illustration-icon {
+            font-size: 80px;
+            color: var(--secondary-color);
+            background: white;
+            width: 150px;
+            height: 150px;
+            line-height: 150px;
+            border-radius: 50%;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            border: 4px solid var(--primary-color);
+        }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            background: white;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .features-list i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            width: 30px;
+            text-align: center;
+        }
+
+        /* Home Screen Specifics */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            padding: 24px 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-banner p { color: #E8F5E9; margin-bottom: 0; }
+        
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px 16px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .action-card:hover, .action-card:active {
+            border-color: var(--primary-color);
+            background: #F1F8E9;
+        }
+
+        .action-card i {
+            font-size: 2.5rem;
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .action-card span {
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        /* Chat Screen Specifics */
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #E8F5E9;
+            height: 100%;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 14px 18px;
+            border-radius: 20px;
+            font-size: 1.05rem;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            line-height: 1.4;
+        }
+
+        .msg-bot {
+            background: white;
+            color: var(--text-main);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #C5E1A5;
+        }
+
+        .msg-user {
+            background: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .audio-btn {
+            background: var(--secondary-color);
+            color: var(--text-main);
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .quick-replies {
+            padding: 10px 16px;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            white-space: nowrap;
+            /* Hide scrollbar */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .quick-replies::-webkit-scrollbar { display: none; }
+
+        .chip {
+            background: white;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .chat-input-area {
+            background: white;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            margin: 0;
+            padding: 14px 16px;
+            border-radius: 24px;
+            background: #F5F5F5;
+            border: none;
+        }
+
+        .btn-send {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .btn-mic {
+            background: var(--secondary-color);
+            color: var(--text-main);
+            border: none;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(249, 168, 37, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .btn-mic:active {
+            transform: scale(0.9);
+        }
+
+        /* Voice Interaction Overlay */
+        .voice-overlay {
+            position: absolute;
+            top: 0;left:0;right:0;bottom:0;
+            background: rgba(27, 94, 32, 0.95);
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .voice-overlay.active {
+            display: flex;
+        }
+
+        .mic-large {
+            width: 120px;
+            height: 120px;
+            background: var(--secondary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            box-shadow: 0 0 0 0 rgba(249, 168, 37, 0.7);
+            animation: pulse 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+        }
+
+        @keyframes pulse {
+            to {
+                box-shadow: 0 0 0 40px rgba(249, 168, 37, 0);
+            }
+        }
+
+        .voice-text {
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-bottom: 40px;
+        }
+
+        .voice-actions {
+            display: flex;
+            gap: 20px;
+        }
+
+        .voice-btn {
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .voice-cancel {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        /* Helpers */
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 16px; }
+        .mb-2 { margin-bottom: 16px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- SCREEN 1: ONBOARDING -->
+        <div class="screen active" id="screen-onboarding">
+            <div class="content" style="display: flex; flex-direction: column; justify-content: center; height: 100%;">
+                <div class="illustration-container">
+                    <div class="illustration-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                </div>
+                
+                <h1 class="text-center">Welcome to <span style="color: var(--primary-color);">KisanBot</span></h1>
+                <p class="text-center">Your smart poultry farming assistant.</p>
+
+                <div class="mb-2">
+                    <label style="font-weight: 600; margin-bottom: 8px; display: block; color: var(--primary-dark)">Select Language / भाषा चुनें / เลือกภาษา</label>
+                    <select>
+                        <option>English</option>
+                        <option>हिन्दी (Hindi)</option>
+                        <option>मराठी (Marathi)</option>
+                        <option>தமிழ் (Tamil)</option>
+                        <option>తెలుగు (Telugu)</option>
+                    </select>
+                </div>
+
+                <ul class="features-list">
+                    <li><i class="fas fa-microphone"></i> Use your voice to ask questions</li>
+                    <li><i class="fas fa-volume-up"></i> Listen to audio responses</li>
+                    <li><i class="fas fa-wifi"></i> Works on low internet connection</li>
+                </ul>
+
+                <button class="btn" onclick="navigateTo('screen-home')" style="margin-top: auto;">
+                    Start Now <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: HOME -->
+        <div class="screen" id="screen-home">
+            <div class="top-bar">
+                <div class="top-bar-title">
+                    <i class="fas fa-leaf" style="color: var(--secondary-color)"></i> KisanBot
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <button style="background:none; border:none; color:white; font-size:1.2rem;"><i class="fas fa-question-circle"></i></button>
+                    <button style="background:none; border:none; color:white; font-size:1.2rem;"><i class="fas fa-globe"></i></button>
+                    <div class="network-indicator poor" title="Low Network Mode Active">
+                        <i class="fas fa-signal"></i> 2G
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content" style="background: #F1F8E9;">
+                <div class="hero-banner">
+                    <h2>Hello, Farmer!</h2>
+                    <p>How is your flock doing today? I am here to help you.</p>
+                </div>
+
+                <h3 style="color: var(--primary-dark); margin-bottom: 16px;">Quick Actions</h3>
+                
+                <div class="quick-actions-grid">
+                    <div class="action-card" onclick="openChat('Disease Detection')">
+                        <i class="fas fa-briefcase-medical" style="color: #D32F2F;"></i>
+                        <span>Disease Detection</span>
+                    </div>
+                    <div class="action-card" onclick="openChat('Feed Guidance')">
+                        <i class="fas fa-seedling" style="color: #388E3C;"></i>
+                        <span>Feed Guidance</span>
+                    </div>
+                    <div class="action-card" onclick="openChat('Vaccination Schedule')">
+                        <i class="fas fa-syringe" style="color: #1976D2;"></i>
+                        <span>Vaccination Info</span>
+                    </div>
+                    <div class="action-card" onclick="openChat('Market Prices')">
+                        <i class="fas fa-chart-line" style="color: #F57C00;"></i>
+                        <span>Market Prices</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button class="btn btn-secondary" style="padding: 20px; font-size: 1.2rem; border-radius: 30px;" onclick="navigateTo('screen-chat')">
+                        <i class="fas fa-comments"></i> Tap to Chat Now
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: CHAT -->
+        <div class="screen" id="screen-chat">
+            <div class="top-bar">
+                <button onclick="navigateTo('screen-home')" style="background:none; border:none; color:white; font-size:1.2rem; cursor:pointer;">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="top-bar-title">
+                    <i class="fas fa-robot"></i> Chat Assistant
+                </div>
+                <button style="background:none; border:none; color:white; font-size:1.2rem;"><i class="fas fa-phone-alt"></i></button>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="text-center" style="font-size: 0.8rem; color: #888; margin-bottom: 10px;">Today</div>
+                    
+                    <div class="message msg-bot">
+                        Namaste! I am your AI assistant. How can I help you with your poultry farm today?
+                        <button class="audio-btn" title="Listen to message"><i class="fas fa-volume-up"></i></button>
+                    </div>
+
+                    <div class="message msg-user">
+                        What is the current market price for eggs in my area?
+                    </div>
+
+                    <div class="message msg-bot">
+                        The current wholesale price for eggs in your district is <strong>₹4.50 per piece</strong>. Prices have gone up slightly since last week.
+                        <button class="audio-btn" title="Listen to message"><i class="fas fa-volume-up"></i></button>
+                    </div>
+                </div>
+
+                <div class="quick-replies">
+                    <div class="chip" onclick="fillInput('Show weather report')">Weather Forecast</div>
+                    <div class="chip" onclick="fillInput('My chickens are coughing')">Chicken Illness</div>
+                    <div class="chip" onclick="fillInput('Talk to an expert')">Connect Expert</div>
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" id="chat-input" placeholder="Type your message here...">
+                    <button class="btn-send"><i class="fas fa-paper-plane"></i></button>
+                    <button class="btn-mic" onclick="toggleVoiceOverlay()"><i class="fas fa-microphone"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VOICE OVERLAY -->
+        <div class="voice-overlay" id="voice-overlay">
+            <div class="mic-large">
+                <i class="fas fa-microphone"></i>
+            </div>
+            <div class="voice-text">Listening to you...</div>
+            <div style="font-size: 1.1rem; margin-bottom: 40px; color: #E8F5E9; max-width: 80%; text-align: center;">
+                "Try saying: Tell me the daily feed requirement"
+            </div>
+            <div class="voice-actions">
+                <button class="voice-btn voice-cancel" onclick="toggleVoiceOverlay()">Cancel</button>
+                <button class="voice-btn" style="background-color: var(--secondary-color); color: var(--text-main)" onclick="finishVoice()">Done</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function navigateTo(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function openChat(topic) {
+            navigateTo('screen-chat');
+            document.getElementById('chat-input').value = `I need help with ${topic}`;
+        }
+
+        function fillInput(text) {
+            document.getElementById('chat-input').value = text;
+        }
+
+        function toggleVoiceOverlay() {
+            const overlay = document.getElementById('voice-overlay');
+            overlay.classList.toggle('active');
+        }
+
+        function finishVoice() {
+            toggleVoiceOverlay();
+            const msgs = document.getElementById('chat-messages');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message msg-user';
+            userMsg.innerHTML = 'Tell me the daily feed requirement.';
+            msgs.appendChild(userMsg);
+
+            // Add bot response simulated
+            setTimeout(() => {
+                const botMsg = document.createElement('div');
+                botMsg.className = 'message msg-bot';
+                botMsg.innerHTML = 'For laying hens, the average requirement is about 110-120 grams of feed per day. Make sure they have access to fresh water.' + 
+                                   '<button class="audio-btn"><i class="fas fa-volume-up"></i></button>';
+                msgs.appendChild(botMsg);
+                msgs.scrollTop = msgs.scrollHeight;
+            }, 1000);
+            
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+    </script>
+</body>
+</html>
